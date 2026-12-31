@@ -3,7 +3,7 @@
 import os
 import xml.etree.ElementTree as ET
 from typing import Optional
-
+from urllib.parse import urlparse
 from .logging import get_logger
 
 logger = get_logger()
@@ -93,7 +93,20 @@ def stage2_metainfo() -> ET.Element:
         url_elem.set("type", "homepage")
         url_elem.text = url
 
-        if url.endswith(".git") or "github.com" in url or "gitlab.com" in url:
+         parsed_url = urlparse(url)
+         host = (parsed_url.hostname or "").lower()
+         is_known_vcs_host = (
+             host == "github.com"
+             or host == "gitlab.com"
+             or host == "codeberg.org"
+             or host == "git.sr.ht"
+             or host == "tangled.org"
+             or host == "sourceforge.net"
+             or host.endswith(".sourceforge.net")
+             or host == ("git.code.sf.net")
+             or host.endswith(".googlesource.com")
+         )
+         if url.endswith(".git") or is_known_vcs_host:
             vcs_elem = ET.SubElement(template_element, "url")
             vcs_elem.set("type", "vcs-browser")
             vcs_elem.text = url
